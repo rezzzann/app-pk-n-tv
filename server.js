@@ -38,7 +38,7 @@ function createDefaultState() {
     return {
         tournamentName: 'Pokereza Tournament',
         players: [],
-        levels: defaultLevels.map(level => ({ ...level })),
+        levels: defaultLevels.map((level, index) => ({     ...level,     id: `default-level-${index + 1}` })),
         currentLevel: 0,
         timer: 600,
         timerRunning: false,
@@ -60,44 +60,52 @@ function normalizeState(candidate) {
         ? candidate
         : {};
 
-    const levels = Array.isArray(source.levels) && source.levels.length
-        ? source.levels
-            .filter(level => level && typeof level === 'object')
-            .map(level => {
-                const duration = Math.max(
-                    1,
-                    Math.floor(Number(level.duration) || 600)
-                );
+   
+const levels = Array.isArray(source.levels) && source.levels.length
+    ? source.levels
+        .filter(level => level && typeof level === 'object')
+        .map((level, index) => {
+            const id = String(
+                level.id || `level-${Date.now()}-${index}`
+            );
 
-                if (
-                    level.type === 'break' ||
-                    level.type === 'technical-break'
-                ) {
-                    return {
-                        type: level.type,
-                        title: String(
-                            level.title ||
-                            (level.type === 'technical-break'
-                                ? 'Технический перерыв'
-                                : 'Перерыв')
-                        ),
-                        duration
-                    };
-                }
+            const duration = Math.max(
+                1,
+                Math.floor(Number(level.duration) || 600)
+            );
 
+            if (
+                level.type === 'break' ||
+                level.type === 'technical-break'
+            ) {
                 return {
-                    smallBlind: Math.max(
-                        0,
-                        Math.floor(Number(level.smallBlind) || 0)
-                    ),
-                    bigBlind: Math.max(
-                        0,
-                        Math.floor(Number(level.bigBlind) || 0)
+                    id,
+                    type: level.type,
+                    title: String(
+                        level.title ||
+                        (level.type === 'technical-break'
+                            ? 'Технический перерыв'
+                            : 'Перерыв')
                     ),
                     duration
                 };
-            })
-        : defaults.levels;
+            }
+
+            return {
+                id,
+                smallBlind: Math.max(
+                    0,
+                    Math.floor(Number(level.smallBlind) || 0)
+                ),
+                bigBlind: Math.max(
+                    0,
+                    Math.floor(Number(level.bigBlind) || 0)
+                ),
+                duration
+            };
+        })
+    : defaults.levels;
+
 
     const currentLevel = Math.max(
         0,
@@ -381,39 +389,63 @@ io.on('connection', socket => {
             return;
         }
 
-        const oldLevelIndex = tournamentState.currentLevel;
-        const oldLevels = tournamentState.levels;
-        const oldRemaining = getRemainingTime();
-        const wasRunning = tournamentState.timerRunning;
+       
+const oldLevelIndex = tournamentState.currentLevel;
+const oldLevels = tournamentState.levels;
+const oldRemaining = getRemainingTime();
+const wasRunning = tournamentState.timerRunning;
 
-        const oldCurrentLevel = oldLevels[oldLevelIndex];
-        const oldDuration = safeDuration(oldCurrentLevel);
+const oldCurrentLevel = oldLevels[oldLevelIndex];
+const oldCurrentId = oldCurrentLevel?.id;
+const oldDuration = safeDuration(oldCurrentLevel);
 
-        const updated = normalizeState({
-            ...tournamentState,
-            ...newState,
+const updated = normalizeState({
+    ...tournamentState,
+    ...newState,
 
-            // Источник времени — только сервер.
-            timer: oldRemaining,
-            timerRunning: wasRunning
-        });
+    // Источник времени — только сервер.
+    timer: oldRemaining,
+    timerRunning: wasRunning
+});
 
-        const newLevelIndex = updated.currentLevel;
-        const newCurrentLevel = updated.levels[newLevelIndex];
+// Сохраняем текущий элемент по ID, а не по его позиции.
+const preservedIndex = updated.levels.findIndex(
+    level => level.id === oldCurrentId
+);
 
-        const levelChanged = newLevelIndex !== oldLevelIndex;
+const currentLevelRemoved = preservedIndex === -1;
 
-        const scheduleChanged =
-            JSON.stringify(oldLevels) !== JSON.stringify(updated.levels);
+if (!currentLevelRemoved) {
+    updated.currentLevel = preservedIndex;
+}
+
+const newLevelIndex = updated.currentLevel;
+const newCurrentLevel = updated.levels[newLevelIndex];
+
+const levelChanged = currentLevelRemoved;
+
+const scheduleChanged =
+    JSON.stringify(oldLevels) !== JSON.stringify(updated.levels);
+
 
         tournamentState = updated;
 
-        if (levelChanged) {
-            // При ручном выборе другого уровня останавливаем таймер.
-            stopTimer();
+        
+if (levelChanged) {
+    // Текущий элемент удалён — останавливаем таймер
+    // и выбираем ближайший доступный элемент.
+    stopTimer();
 
-            tournamentState.timer = safeDuration(newCurrentLevel);
-        } else if (scheduleChanged) {
+    tournamentState.currentLevel = Math.min(
+        oldLevelIndex,
+        tournamentState.levels.length - 1
+    );
+
+    tournamentState.timer = safeDuration(
+        tournamentState.levels[tournamentState.currentLevel]
+    );
+} else if (scheduleChanged) {
+
             // При изменении длительности сохраняем уже прошедшее время.
             const elapsed = Math.max(
                 0,
