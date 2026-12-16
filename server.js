@@ -297,6 +297,9 @@ function advanceLevel() {
     broadcastState();
 }
 
+
+let lastTimerBroadcast = 0;
+
 function processTimer() {
     if (!tournamentState.timerRunning || timerEndsAt === null) {
         return;
@@ -306,18 +309,27 @@ function processTimer() {
 
     if (remaining <= 0) {
         tournamentState.timer = 0;
+        stopTimer();
+        saveState();
         advanceLevel();
         return;
     }
 
     tournamentState.timer = remaining;
 
-    // Обновление состояния всех подключённых устройств.
-    broadcastState();
+    // Рассылаем состояние не чаще одного раза в секунду.
+    const now = Date.now();
+
+    if (now - lastTimerBroadcast >= 1000) {
+        lastTimerBroadcast = now;
+        broadcastState();
+    }
 }
 
-// Серверный таймер работает независимо от подключённых устройств.
+// Проверяем окончание уровня 4 раза в секунду,
+// но состояние устройств обновляем только раз в секунду.
 timerInterval = setInterval(processTimer, 250);
+
 
 app.use(express.static(path.join(__dirname, 'public')));
 
