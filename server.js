@@ -329,7 +329,23 @@ function processTimer() {
 // Проверяем окончание уровня 4 раза в секунду,
 // но состояние устройств обновляем только раз в секунду.
 timerInterval = setInterval(processTimer, 250);
+app.use((req, res, next) => {
+    console.log(
+        '[HTTP REQUEST]',
+        req.method,
+        req.url,
+        'IP:',
+        req.ip,
+        'LOCAL:',
+        req.socket.localAddress
+    );
 
+    res.on('finish', () => {
+        console.log('[HTTP RESPONSE]', req.method, req.url, res.statusCode);
+    });
+
+    next();
+});
 
 app.use(express.static(path.join(__dirname, 'public')));
 
