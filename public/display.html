@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>Pokereza Tournament — Табло</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="display-page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">POKEREZA</span>
+      <span class="brand-subtitle">TOURNAMENT</span>
+    </div>
+    <h1 id="tournamentName">Pokereza Tournament</h1>
+    <button id="fullscreenBtn" class="fullscreen-btn">На весь экран</button>
+  </header>
+
+  <main class="display-layout">
+    <section class="players-panel">
+      <div class="section-heading"><span class="heading-line"></span><h2>УЧАСТНИКИ</h2><span class="heading-line"></span></div>
+      <div id="playersList" class="players-list"><p>Ожидание участников...</p></div>
+    </section>
+
+    <section class="timer-panel">
+      <div id="levelNumber" class="level-number">Уровень 1</div>
+      <div class="timer-frame"><div id="timer" class="timer">10:00</div></div>
+
+      <div class="blinds">
+        <div class="blind-item"><span class="blind-label">МАЛЫЙ БЛАЙНД</span><strong id="smallBlind">50</strong></div>
+        <div class="blind-divider"></div>
+        <div class="blind-item"><span class="blind-label">БОЛЬШОЙ БЛАЙНД</span><strong id="bigBlind">100</strong></div>
+      </div>
+
+      <div class="next-level">
+        <span class="next-label">СЛЕДУЮЩИЙ УРОВЕНЬ</span>
+        <strong id="nextBlinds">50 / 150</strong>
+      </div>
+
+      <div class="break-countdown-frame">
+        <span class="break-countdown-label">ВРЕМЯ ДО ПЕРЕРЫВА</span>
+        <strong id="breakCountdown">20:00</strong>
+      </div>
+    </section>
+
+    <section class="achievements-panel">
+      <div class="section-heading"><span class="heading-line"></span><h2>ОСОБЫЕ ДОСТИЖЕНИЯ</h2><span class="heading-line"></span></div>
+      <div id="achievementsList" class="achievements-list"></div>
+    </section>
+  </main>
+
+  <div id="breakOverlay" class="break-overlay" aria-hidden="true">
+    <div class="break-modal">
+      <div class="break-modal-eyebrow">POKEREZA TOURNAMENT</div>
+      <h2 id="breakModalTitle">Перерыв</h2>
+      <div class="break-modal-caption">ДО ОКОНЧАНИЯ</div>
+      <div id="breakModalTimer" class="break-modal-timer">10:00</div>
+      <div class="break-modal-next-label">СЛЕДУЮЩИЙ УРОВЕНЬ</div>
+      <div id="breakModalNext" class="break-modal-next">200 / 400</div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/display.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>Pokereza Tournament — Управление</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="remote-page">
+  <header class="remote-header">
+    <div class="brand"><span class="brand-name">POKEREZA</span><span class="brand-subtitle">TOURNAMENT</span></div>
+    <h1>Панель организатора</h1>
+    <div id="connectionStatus">Подключение...</div>
+  </header>
+
+  <main class="remote-layout">
+    <section class="remote-card">
+      <h2>Турнир</h2>
+      <label for="tournamentNameInput">Название турнира</label>
+      <input id="tournamentNameInput" type="text" value="Pokereza Tournament">
+      <button id="saveNameBtn">Сохранить название</button>
+    </section>
+
+    <section class="remote-card">
+      <h2>Таймер турнира</h2>
+      <div id="remoteTimer" class="remote-timer">10:00</div>
+      <div class="remote-buttons">
+        <button id="startBtn" class="primary">Старт</button>
+        <button id="pauseBtn">Пауза</button>
+        <button id="resetBtn">Сброс уровня</button>
+      </div>
+      <div class="remote-buttons">
+        <button id="prevLevelBtn">Предыдущий элемент</button>
+        <button id="nextLevelBtn">Следующий элемент</button>
+      </div>
+      <p class="schedule-hint">Таймер автоматически перейдёт к следующему уровню или перерыву после окончания отсчёта.</p>
+    </section>
+
+    <section class="remote-card schedule-card">
+      <h2>Расписание турнира</h2>
+      <p class="schedule-hint">Меняйте блайнды и длительность, перемещайте элементы, добавляйте уровни и перерывы. Изменения сразу отправляются на телевизионное табло.</p>
+      <div id="levelsEditor"></div>
+      <div class="schedule-add-buttons">
+        <button id="addLevelBtn" class="primary">+ Добавить уровень</button>
+        <button id="addBreakBtn">+ Обычный перерыв</button>
+        <button id="addTechnicalBreakBtn" class="technical-break-button">+ Технический перерыв</button>
+      </div>
+    </section>
+
+    <section class="remote-card">
+      <h2>Участники</h2>
+      <div class="add-player">
+        <input id="playerNameInput" type="text" placeholder="Никнейм игрока">
+        <button id="addPlayerBtn" class="primary">Добавить</button>
+      </div>
+      <div id="remotePlayersList"></div>
+    </section>
+
+    <section class="remote-card">
+      <h2>Особые достижения</h2>
+      <div class="add-player">
+        <input id="achievementNameInput" type="text" placeholder="Название достижения">
+        <button id="addAchievementBtn">Добавить</button>
+      </div>
+      <div id="remoteAchievementsList"></div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/remote.js"></script>
+</body>
+</html>
