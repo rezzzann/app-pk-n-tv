@@ -42,6 +42,68 @@ function safeDuration(level) {
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : 600;
 }
 
+let scheduleItemCounter = 0;
+
+function createScheduleItemId() {
+  return `level-${Date.now()}-${++scheduleItemCounter}`;
+}
+
+function createScheduleItem(type, referenceIndex) {
+  const reference = state.levels[referenceIndex];
+
+  if (type === 'level') {
+    const previousPlayLevel = state.levels
+      .slice(0, referenceIndex + 1)
+      .reverse()
+      .find(item =>
+        item.type !== 'break' &&
+        item.type !== 'technical-break'
+      );
+
+    const nextPlayLevel = state.levels
+      .slice(referenceIndex)
+      .find(item =>
+        item.type !== 'break' &&
+        item.type !== 'technical-break'
+      );
+
+    const base = previousPlayLevel || nextPlayLevel;
+
+    return {
+      id: createScheduleItemId(),
+      smallBlind: base ? Number(base.smallBlind) * 2 : 50,
+      bigBlind: base ? Number(base.bigBlind) * 2 : 100,
+      duration: 600
+    };
+  }
+
+  if (type === 'break') {
+    return {
+      id: createScheduleItemId(),
+      type: 'break',
+      title: 'Перерыв',
+      duration: 600
+    };
+  }
+
+  return {
+    id: createScheduleItemId(),
+    type: 'technical-break',
+    title: 'Технический перерыв',
+    duration: 600
+  };
+}
+
+function insertScheduleItem(index, position, type) {
+  const insertIndex = position === 'before' ? index : index + 1;
+  const item = createScheduleItem(type, index);
+
+  const nextLevels = [...state.levels];
+  nextLevels.splice(insertIndex, 0, item);
+
+  commitSchedule(nextLevels, state.currentLevel, false);
+}
+
 function formatTime(seconds) {
   const safe = Math.max(0, Math.floor(Number(seconds) || 0));
   return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
@@ -396,32 +458,116 @@ function ensureScheduleDragStyles() {
 
   const style = document.createElement('style');
   style.id = 'scheduleDragStyles';
-  style.textContent = `
-    .schedule-item-header {
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+  
+style.textContent = `
+  #levelsEditor {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
 
-    .schedule-item.is-dragging {
-      opacity: .42;
-      outline: 2px dashed rgba(215,180,119,.85);
-    }
+  .schedule-item {
+    min-width: 0;
+    margin: 0;
+    padding: 11px;
+  }
 
-    .schedule-item.drag-placeholder {
-      border-top: 3px solid #d7b477;
-    }
+  .schedule-item-header {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
 
-    .schedule-drag-hint {
-      margin-left: auto;
-      color: rgba(215,180,119,.65);
-      font-size: 11px;
-      white-space: nowrap;
+  .schedule-item-header strong {
+    font-size: 13px;
+  }
+
+  .schedule-drag-hint {
+    font-size: 10px;
+    margin-left: auto;
+  }
+
+  .schedule-item.is-dragging {
+    opacity: .4;
+    outline: 2px dashed rgba(215,180,119,.85);
+  }
+
+  .schedule-item.drag-over {
+    border-color: #d7b477;
+    box-shadow: 0 0 0 2px rgba(215,180,119,.2);
+  }
+
+  .schedule-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .schedule-field {
+    min-width: 0;
+    flex: none;
+  }
+
+  .schedule-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 6px !important;
+    font-size: 13px;
+  }
+
+  .break-type-label {
+    grid-column: 1 / -1;
+    padding: 5px 0;
+  }
+
+  .schedule-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .schedule-actions button {
+    min-width: 0;
+    min-height: 34px;
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+
+  .schedule-insert-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .schedule-insert-actions button {
+    min-width: 0;
+    min-height: 34px;
+    padding: 6px 3px;
+    font-size: 11px;
+    border-color: rgba(201,164,91,.4);
+  }
+
+  @media (min-width: 700px) {
+    #levelsEditor {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-  `;
+  }
+
+  @media (min-width: 1100px) {
+    #levelsEditor {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+`;
+
   document.head.appendChild(style);
 }
+
 
 function setupScheduleDragListeners() {
   if (scheduleDragListenersReady) return;
@@ -429,7 +575,6 @@ function setupScheduleDragListeners() {
 
   document.addEventListener('pointermove', event => {
     if (!scheduleDrag || event.pointerId !== scheduleDrag.pointerId) return;
-
     if (!scheduleDrag.started) return;
 
     event.preventDefault();
@@ -438,14 +583,28 @@ function setupScheduleDragListeners() {
     const targetRow = target?.closest('.schedule-item');
     const container = scheduleDrag.container;
 
-    if (!targetRow || targetRow === scheduleDrag.row || targetRow.parentElement !== container) {
-      return;
-    }
+    container.querySelectorAll('.schedule-item').forEach(row => {
+      row.classList.remove('drag-over');
+    });
+
+    if (
+      !targetRow ||
+      targetRow === scheduleDrag.row ||
+      targetRow.parentElement !== container
+    ) return;
+
+    targetRow.classList.add('drag-over');
 
     const rect = targetRow.getBoundingClientRect();
-    const insertAfter = event.clientY > rect.top + rect.height / 2;
+    const after =
+      event.clientY > rect.top + rect.height / 2 ||
+      (
+        Math.abs(event.clientY - (rect.top + rect.height / 2)) <
+        rect.height * 0.25 &&
+        event.clientX > rect.left + rect.width / 2
+      );
 
-    if (insertAfter) {
+    if (after) {
       if (targetRow.nextElementSibling !== scheduleDrag.row) {
         container.insertBefore(scheduleDrag.row, targetRow.nextElementSibling);
       }
@@ -466,23 +625,34 @@ function setupScheduleDragListeners() {
     scheduleDrag = null;
 
     drag.row.classList.remove('is-dragging');
+
     drag.container.querySelectorAll('.schedule-item').forEach(row => {
-      row.classList.remove('drag-placeholder');
+      row.classList.remove('drag-over');
     });
 
     if (!drag.started || !drag.moved) return;
 
-    const orderedIndexes = Array.from(drag.container.children)
+    const orderedIds = Array.from(drag.container.children)
       .filter(row => row.classList.contains('schedule-item'))
-      .map(row => Number(row.dataset.scheduleIndex));
+      .map(row => row.dataset.scheduleId);
 
-    if (orderedIndexes.length !== state.levels.length || orderedIndexes.some(index => !Number.isInteger(index))) {
+    if (orderedIds.length !== state.levels.length) {
       renderSchedule();
       return;
     }
 
-    const nextLevels = orderedIndexes.map(index => state.levels[index]);
-    const nextCurrentIndex = orderedIndexes.indexOf(drag.originalCurrentIndex);
+    const nextLevels = orderedIds.map(id =>
+      state.levels.find(level => level.id === id)
+    );
+
+    if (nextLevels.some(level => !level)) {
+      renderSchedule();
+      return;
+    }
+
+    const nextCurrentIndex = nextLevels.findIndex(
+      level => level.id === drag.originalCurrentId
+    );
 
     state.levels = nextLevels;
     state.currentLevel = nextCurrentIndex >= 0
@@ -495,12 +665,15 @@ function setupScheduleDragListeners() {
 
   document.addEventListener('pointerup', finishDrag);
   document.addEventListener('pointercancel', finishDrag);
+
   document.addEventListener('contextmenu', event => {
-    if (event.target.closest('.schedule-item-header')) event.preventDefault();
+    if (event.target.closest('.schedule-item-header')) {
+      event.preventDefault();
+    }
   });
 }
 
-function attachScheduleDrag(row, header, index) {
+function attachScheduleDrag(row, header) {
   header.addEventListener('pointerdown', event => {
     if (event.button !== undefined && event.button !== 0) return;
     if (event.target.closest('button, input, select, textarea')) return;
@@ -511,18 +684,20 @@ function attachScheduleDrag(row, header, index) {
       row,
       container: row.parentElement,
       pointerId: event.pointerId,
-      originalCurrentIndex: state.currentLevel,
+      originalCurrentId: state.levels[state.currentLevel]?.id,
       started: false,
       moved: false
     };
 
     scheduleDragHoldTimer = setTimeout(() => {
       if (!scheduleDrag || scheduleDrag.pointerId !== event.pointerId) return;
+
       scheduleDrag.started = true;
       scheduleDrag.row.classList.add('is-dragging');
     }, 250);
   });
 }
+
 
 function renderSchedule() {
   const container = $('levelsEditor');
