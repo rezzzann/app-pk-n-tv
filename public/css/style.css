@@ -1371,3 +1371,26 @@ body {
   background: linear-gradient(180deg, #47301f 0%, #21150f 100%);
   border-color: rgba(215,157,92,.8);
 }
+
+.schedule-insert-menu {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  margin-top: 7px;
+  padding: 8px;
+  border: 1px solid rgba(201,164,91,.4);
+  border-radius: 9px;
+  background: rgba(20,18,14,.96);
+}
+
+.schedule-insert-menu button {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px;
+  font-size: 11px;
+}
+
+.schedule-insert-actions button {
+  font-weight: 700;
+  color: #d7b477;
+}
