@@ -104,6 +104,38 @@ function insertScheduleItem(index, position, type) {
   commitSchedule(nextLevels, state.currentLevel, false);
 }
 
+function showInsertMenu(row, index, position) {
+  const existing = row.querySelector('.schedule-insert-menu');
+
+  if (existing) {
+    existing.remove();
+    return;
+  }
+
+  const menu = document.createElement('div');
+  menu.className = 'schedule-insert-menu';
+
+  const choices = [
+    { type: 'level', label: 'Уровень' },
+    { type: 'break', label: 'Перерыв' },
+    { type: 'technical-break', label: 'Тех. перерыв' }
+  ];
+
+  choices.forEach(choice => {
+    menu.appendChild(makeButton(choice.label, '', () => {
+      const currentIndex = state.levels.findIndex(
+        item => item.id === row.dataset.scheduleId
+      );
+
+      if (currentIndex === -1) return;
+
+      insertScheduleItem(currentIndex, position, choice.type);
+    }));
+  });
+
+  row.appendChild(menu);
+}
+
 function formatTime(seconds) {
   const safe = Math.max(0, Math.floor(Number(seconds) || 0));
   return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
@@ -711,7 +743,7 @@ function renderSchedule() {
 
     const row = document.createElement('div');
     row.className = `schedule-item ${isBreak ? 'schedule-break' : ''} ${index === state.currentLevel ? 'is-current' : ''}`;
-    row.dataset.scheduleIndex = String(index);
+    row.dataset.scheduleId = level.id;
 
     const header = document.createElement('div');
     header.className = 'schedule-item-header';
@@ -735,7 +767,7 @@ function renderSchedule() {
     dragHint.textContent = 'Удержать и перетащить';
     header.appendChild(dragHint);
 
-    attachScheduleDrag(row, header, index);
+    attachScheduleDrag(row, header);
     row.appendChild(header);
 
     const fields = document.createElement('div');
@@ -774,35 +806,56 @@ function renderSchedule() {
 
     row.appendChild(fields);
 
-    const actions = document.createElement('div');
-    actions.className = 'schedule-actions';
+    
+const actions = document.createElement('div');
+actions.className = 'schedule-actions';
 
-    actions.appendChild(makeButton('К текущему', '', () => {
-      socket.emit('timer-command', {
-        action: 'go-to-level',
-        index
-      });
-    }));
+actions.appendChild(makeButton('К текущему', '', () => {
+  socket.emit('timer-command', {
+    action: 'go-to-level',
+    index: state.levels.findIndex(item => item.id === level.id)
+  });
+}));
 
-    actions.appendChild(makeButton('Удалить', 'danger-button', () => {
-      if (state.levels.length === 1) {
-        alert('В расписании должен остаться хотя бы один элемент.');
-        return;
-      }
+actions.appendChild(makeButton('Удалить', 'danger-button', () => {
+  if (state.levels.length === 1) {
+    alert('В расписании должен остаться хотя бы один элемент.');
+    return;
+  }
 
-      const updated = state.levels.filter((_, itemIndex) => itemIndex !== index);
-      let newIndex = state.currentLevel;
+  const updated = state.levels.filter(item => item.id !== level.id);
+  const currentId = state.levels[state.currentLevel]?.id;
+  let newIndex = updated.findIndex(item => item.id === currentId);
 
-      if (index < state.currentLevel) {
-        newIndex--;
-      } else if (index === state.currentLevel) {
-        newIndex = Math.min(index, updated.length - 1);
-      }
+  if (newIndex === -1) {
+    newIndex = Math.min(index, updated.length - 1);
+  }
 
-      commitSchedule(updated, newIndex, index === state.currentLevel);
-    }));
+  commitSchedule(
+    updated,
+    newIndex,
+    currentId === level.id
+  );
+}));
 
-    row.appendChild(actions);
+row.appendChild(actions);
+
+const insertActions = document.createElement('div');
+insertActions.className = 'schedule-insert-actions';
+
+const addBefore = makeButton('← +', '', () => {
+  showInsertMenu(row, index, 'before');
+});
+addBefore.title = 'Добавить перед элементом';
+
+const addAfter = makeButton('+ →', '', () => {
+  showInsertMenu(row, index, 'after');
+});
+addAfter.title = 'Добавить после элемента';
+
+insertActions.append(addBefore, addAfter);
+row.appendChild(insertActions);
+
     container.appendChild(row);
   });
 }
