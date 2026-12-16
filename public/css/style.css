@@ -1,15 +1,20 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap');
 
 :root {
-    --bg: #080b09;
-    --panel: #111713;
-    --panel-light: #18221b;
-    --green: #1c8b54;
+    --bg: #090909;
+    --panel: #11100e;
+    --panel-light: #191714;
+
+    --gold-dark: #85632f;
     --gold: #c9a45b;
-    --text: #f2f0e9;
-    --muted: #89938a;
-    --border: rgba(201,164,91,.2);
+    --gold-light: #f0d99b;
+    --gold-bright: #f7e7bd;
+
+    --text: #f2eee5;
+    --muted: #918a7c;
+
+    --border: rgba(201, 164, 91, .25);
 }
 
 * {
@@ -20,219 +25,486 @@ body {
     margin: 0;
     min-height: 100vh;
     background:
-        radial-gradient(ellipse at 50% 35%, #14241a 0%, transparent 65%),
-        var(--bg);
+        radial-gradient(
+            ellipse at 50% 42%,
+            rgba(132, 96, 42, .16) 0%,
+            rgba(76, 55, 27, .08) 32%,
+            transparent 70%
+        ),
+        radial-gradient(
+            ellipse at 50% 100%,
+            rgba(111, 77, 29, .12),
+            transparent 55%
+        ),
+        linear-gradient(145deg, #10100f 0%, #080808 55%, #100e0b 100%);
+
     color: var(--text);
     font-family: 'Manrope', Arial, sans-serif;
 }
 
+/* =====================================
+   ТЕЛЕВИЗИОННОЕ ТАБЛО
+===================================== */
+
 .display-page {
-    min-height: 100vh;
-    padding: 28px 42px;
+    width: 100%;
+    height: 100vh;
+    min-height: 600px;
+    padding: 26px 36px 30px;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
+/* Верхняя панель */
+
 .topbar {
+    flex: 0 0 auto;
+    min-height: 88px;
+
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;
     align-items: center;
     gap: 20px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid var(--border);
+
+    padding-bottom: 20px;
+
+    border-bottom: 1px solid rgba(201, 164, 91, .35);
+
+    position: relative;
+}
+
+.topbar::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(240, 217, 155, .45),
+        transparent
+    );
 }
 
 .brand {
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
 }
 
-.brand span {
-    display: block;
+.brand-name {
+    font-family: 'Cinzel', serif;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 3px;
+
+    background: linear-gradient(
+        120deg,
+        #9c753b,
+        #f2d89a,
+        #b58b4c
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.brand-subtitle {
     font-size: 10px;
-    letter-spacing: 4px;
-    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 5px;
+    color: #b6a078;
 }
 
 .topbar h1 {
     margin: 0;
     text-align: center;
-    font-size: clamp(22px, 2.4vw, 36px);
+
+    font-size: clamp(24px, 2.3vw, 36px);
     font-weight: 700;
+    letter-spacing: 1px;
+
+    color: #eee5d3;
 }
 
-button {
+.fullscreen-btn {
     justify-self: end;
-    padding: 11px 18px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--panel-light);
-    color: var(--text);
-    font: inherit;
+
+    padding: 11px 19px;
+
+    border: 1px solid rgba(201, 164, 91, .35);
+    border-radius: 7px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(45, 37, 25, .9),
+        rgba(20, 18, 15, .95)
+    );
+
+    color: #dfc58e;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+
     cursor: pointer;
+    transition: .2s ease;
 }
+
+.fullscreen-btn:hover {
+    border-color: var(--gold);
+    background: rgba(130, 94, 40, .25);
+}
+
+/* Основная компоновка */
 
 .display-layout {
+    flex: 1;
+    min-height: 0;
+
     display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    grid-template-rows: 1fr auto;
-    gap: 22px;
+
+    grid-template-columns:
+        minmax(210px, .85fr)
+        minmax(420px, 2.3fr)
+        minmax(240px, 1fr);
+
+    gap: 20px;
     padding-top: 24px;
-    height: calc(100vh - 115px);
 }
+
+/* Общий стиль панелей */
 
 .timer-panel,
 .players-panel,
 .achievements-panel {
-    background: linear-gradient(145deg, rgba(24,34,27,.96), rgba(13,18,14,.98));
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 28px;
+    min-width: 0;
+    min-height: 0;
+
+    border: 1px solid rgba(201, 164, 91, .24);
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(29, 26, 21, .94),
+            rgba(14, 13, 12, .98)
+        );
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 230, 180, .035),
+        0 12px 35px rgba(0, 0, 0, .28);
+
+    position: relative;
 }
+
+.timer-panel::before,
+.players-panel::before,
+.achievements-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(201, 164, 91, .09),
+            transparent 65%
+        );
+}
+
+/* Центральное табло */
 
 .timer-panel {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
+    padding: 28px 20px;
+
     text-align: center;
+    overflow: hidden;
 }
 
-.level-label,
-.blinds span,
-.next-level span {
-    color: var(--muted);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2px;
+.level-label {
+    color: #b9a783;
+
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 4px;
 }
 
 .level-number {
     margin-top: 12px;
-    color: var(--gold);
-    font-size: 24px;
-    font-weight: 700;
+
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(27px, 3vw, 40px);
+    font-weight: 600;
+    letter-spacing: 2px;
+
+    background: linear-gradient(
+        180deg,
+        #f4dfaa,
+        #b78a45
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Таймер */
+
+.timer-frame {
+    position: relative;
+    width: 100%;
+    margin: 10px 0 18px;
 }
 
 .timer {
-    margin: 10px 0;
-    font-size: clamp(90px, 13vw, 180px);
-    font-weight: 800;
-    line-height: 1.1;
+    font-family: 'Barlow Condensed', sans-serif;
+
+    font-size: clamp(115px, 14vw, 205px);
+    font-weight: 700;
+    line-height: .95;
+
+    letter-spacing: 1px;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -5px;
+
+    background: linear-gradient(
+        180deg,
+        #fff0c9 0%,
+        #e7c77f 42%,
+        #b78a45 100%
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+
+    filter: drop-shadow(0 5px 16px rgba(184, 137, 64, .13));
 }
+
+/* Блайнды */
 
 .blinds {
+    width: min(100%, 620px);
+
     display: flex;
     justify-content: center;
-    gap: 70px;
-    margin-top: 18px;
+    align-items: center;
+
+    gap: clamp(30px, 5vw, 75px);
+
+    margin-top: 10px;
+    padding: 15px 20px;
+
+    border-top: 1px solid rgba(201, 164, 91, .23);
+    border-bottom: 1px solid rgba(201, 164, 91, .23);
 }
 
-.blinds div {
+.blind-item {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 8px;
 }
 
-.blinds strong {
-    color: var(--gold);
-    font-size: 38px;
+.blind-label {
+    color: #aaa08d;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
 }
+
+.blind-item strong {
+    font-family: 'Barlow Condensed', sans-serif;
+
+    font-size: clamp(46px, 5.2vw, 72px);
+    line-height: 1;
+
+    font-weight: 700;
+    letter-spacing: 1px;
+
+    background: linear-gradient(
+        180deg,
+        #f5dfac,
+        #c49a56
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.blind-divider {
+    width: 1px;
+    height: 65px;
+    background: linear-gradient(
+        transparent,
+        rgba(201, 164, 91, .55),
+        transparent
+    );
+}
+
+/* Следующий уровень */
 
 .next-level {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-top: 28px;
+    align-items: center;
+    gap: 7px;
+
+    margin-top: 25px;
+}
+
+.next-label {
+    color: #a79a80;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
 }
 
 .next-level strong {
-    font-size: 22px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(34px, 3.5vw, 48px);
+    font-weight: 600;
+    letter-spacing: 2px;
+
+    color: #e8d2a0;
 }
 
 .break-info {
-    margin-top: 16px;
-    color: var(--green);
-    font-weight: 700;
+    margin-top: 15px;
+
+    color: #e4c27c;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 3px;
 }
 
-.players-panel h2,
-.achievements-panel h2 {
-    margin: 0 0 22px;
-    color: var(--gold);
-    font-size: 17px;
+/* Заголовки боковых панелей */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    flex: 0 0 auto;
+    margin: 0;
+
+    color: #d7bd85;
+
+    font-size: 13px;
+    font-weight: 800;
     letter-spacing: 2px;
 }
 
+.heading-line {
+    flex: 1;
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        rgba(201, 164, 91, .4),
+        transparent
+    );
+}
+
+.heading-line:first-child {
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(201, 164, 91, .4)
+    );
+}
+
+/* Участники */
+
+.players-panel {
+    padding: 23px 17px;
+    overflow: hidden;
+}
+
 .players-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    overflow-y: auto;
+    max-height: calc(100% - 45px);
+
+    scrollbar-width: thin;
+    scrollbar-color: #80643b transparent;
 }
 
 .player {
-    padding: 13px 15px;
-    border-radius: 8px;
-    background: var(--panel-light);
-    border: 1px solid rgba(255,255,255,.04);
+    padding: 11px 12px;
+
+    border: 1px solid rgba(201, 164, 91, .13);
+    border-radius: 6px;
+
+    background: linear-gradient(
+        100deg,
+        rgba(53, 43, 29, .55),
+        rgba(26, 23, 19, .65)
+    );
+
+    color: #e8e1d3;
+
+    font-size: 13px;
     font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .player.eliminated {
-    color: #68716a;
+    color: #77716a;
     text-decoration: line-through;
-    opacity: .5;
+    opacity: .48;
 }
+
+/* Особые достижения */
 
 .achievements-panel {
-    grid-column: 1 / -1;
-    min-height: 130px;
+    padding: 23px 18px;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+    scrollbar-color: #80643b transparent;
 }
 
-#achievementsList {
+.achievements-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 12px;
 }
 
-@media (max-width: 800px) {
-    .display-page {
-        padding: 15px;
-        overflow: auto;
-    }
+.achievements-list .player {
+    padding: 14px;
 
-    .topbar {
-        grid-template-columns: 1fr auto;
-    }
+    font-size: 13px;
+    line-height: 1.55;
+    font-weight: 500;
 
-    .topbar h1 {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
-
-    .display-layout {
-        display: flex;
-        flex-direction: column;
-        height: auto;
-    }
-
-    .timer {
-        font-size: 90px;
-    }
-
-    .blinds {
-        gap: 30px;
-    }
-
-    .achievements-panel {
-        min-height: 120px;
-    }
+    border-left: 2px solid #b58b4c;
 }
 
-/* ПАНЕЛЬ ОРГАНИЗАТОРА */
+/* =====================================
+   МОБИЛЬНАЯ ПАНЕЛЬ ОРГАНИЗАТОРА
+===================================== */
 
 .remote-page {
     padding: 20px;
@@ -269,7 +541,7 @@ button {
     padding: 22px;
     border: 1px solid var(--border);
     border-radius: 14px;
-    background: linear-gradient(145deg, #18221b, #101511);
+    background: linear-gradient(145deg, #211d17, #10100e);
 }
 
 .remote-card h2 {
@@ -293,7 +565,7 @@ button {
     border: 1px solid var(--border);
     border-radius: 8px;
     outline: none;
-    background: #080d09;
+    background: #080808;
     color: var(--text);
     font: inherit;
 }
@@ -360,6 +632,8 @@ button {
     overflow-wrap: anywhere;
 }
 
+/* Адаптация мобильной панели */
+
 @media (max-width: 650px) {
     .remote-page {
         padding: 14px;
@@ -380,4 +654,720 @@ button {
     .remote-buttons button {
         flex: 1;
     }
+}
+
+/* Адаптация телевизионного табло */
+
+@media (max-width: 1100px) and (min-width: 651px) {
+    .display-page {
+        padding: 18px;
+    }
+
+    .display-layout {
+        grid-template-columns:
+            minmax(170px, .8fr)
+            minmax(350px, 2fr)
+            minmax(190px, 1fr);
+
+        gap: 12px;
+    }
+
+    .timer {
+        font-size: clamp(100px, 12vw, 145px);
+    }
+
+    .blind-item strong {
+        font-size: 46px;
+    }
+
+    .players-panel,
+    .achievements-panel {
+        padding: 17px 12px;
+    }
+}
+
+/* =====================================
+   ОБНОВЛЁННАЯ ЦЕНТРАЛЬНАЯ ЗОНА ТАБЛО
+===================================== */
+
+/* Название турнира */
+.topbar h1 {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: clamp(23px, 2.25vw, 35px);
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    color: #ead7ad;
+    text-shadow: 0 2px 18px rgba(201, 164, 91, .12);
+}
+
+/* Поднимаем центральное содержимое */
+.timer-panel {
+    justify-content: flex-start;
+    padding: clamp(20px, 3vh, 34px) 28px 26px;
+    gap: 0;
+}
+
+/* Номер уровня */
+.level-number {
+    margin-top: 0;
+    margin-bottom: 0;
+    font-size: clamp(30px, 3.1vw, 43px);
+    line-height: 1.05;
+    letter-spacing: 2.5px;
+}
+
+/* Таймер */
+.timer-frame {
+    width: 100%;
+    margin: 3px 0 14px;
+    flex: 0 0 auto;
+}
+
+.timer {
+    font-family: 'Manrope', Arial, sans-serif;
+    font-size: clamp(112px, 13.7vw, 198px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -5px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Рамка блайндов */
+.blinds-frame {
+    width: min(100%, 700px);
+    padding: 18px 22px 20px;
+    border: 1px solid rgba(201, 164, 91, .34);
+    border-radius: 12px;
+    background:
+        linear-gradient(145deg, rgba(48, 39, 26, .62), rgba(19, 17, 14, .78));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 231, 190, .07),
+        0 8px 24px rgba(0, 0, 0, .18),
+        0 0 24px rgba(168, 121, 53, .045);
+}
+
+.blinds {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    align-items: center;
+    gap: 20px;
+}
+
+.blind-item {
+    gap: 7px;
+}
+
+.blind-label {
+    font-size: clamp(11px, 1vw, 13px);
+    letter-spacing: 2.2px;
+}
+
+.blind-item strong {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(66px, 6.4vw, 88px);
+    line-height: .98;
+    font-weight: 800;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.blind-divider {
+    height: 76px;
+}
+
+/* Рамка следующего уровня */
+.next-level {
+    width: min(100%, 700px);
+    margin-top: 16px;
+    padding: 13px 20px 15px;
+    gap: 5px;
+    border: 1px solid rgba(201, 164, 91, .25);
+    border-radius: 10px;
+    background: linear-gradient(120deg, rgba(35, 29, 20, .58), rgba(17, 16, 14, .72));
+    box-shadow: inset 0 1px 0 rgba(255, 231, 190, .04);
+}
+
+.next-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.next-level strong {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(42px, 4vw, 56px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 2px;
+    font-variant-numeric: tabular-nums;
+}
+
+.break-info {
+    margin-top: 12px;
+}
+
+/* Средние экраны */
+@media (max-width: 1100px) and (min-width: 651px) {
+    .timer-panel {
+        padding: 20px 16px;
+    }
+
+    .level-number {
+        font-size: 32px;
+    }
+
+    .timer-frame {
+        margin: 5px 0 12px;
+    }
+
+    .timer {
+        font-size: clamp(96px, 11vw, 140px);
+        letter-spacing: -3px;
+    }
+
+    .blinds-frame {
+        padding: 14px 12px 16px;
+    }
+
+    .blinds {
+        gap: 10px;
+    }
+
+    .blind-item strong {
+        font-size: 56px;
+    }
+
+    .blind-label {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .blind-divider {
+        height: 58px;
+    }
+
+    .next-level {
+        margin-top: 12px;
+        padding: 10px 12px;
+    }
+
+    .next-level strong {
+        font-size: 40px;
+    }
+}
+
+/* Низкие экраны */
+@media (max-height: 720px) and (min-width: 651px) {
+    .timer-panel {
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .level-number {
+        font-size: 30px;
+    }
+
+    .timer-frame {
+        margin: 0 0 8px;
+    }
+
+    .timer {
+        font-size: clamp(92px, 11vw, 150px);
+    }
+
+    .blinds-frame {
+        padding-top: 10px;
+        padding-bottom: 12px;
+    }
+
+    .blind-item strong {
+        font-size: clamp(52px, 5vw, 68px);
+    }
+
+    .next-level {
+        margin-top: 10px;
+        padding: 8px 16px 10px;
+    }
+
+    .next-level strong {
+        font-size: 38px;
+    }
+}
+/* =====================================
+   РАСПИСАНИЕ И РАСШИРЕННАЯ ПАНЕЛЬ УПРАВЛЕНИЯ
+===================================== */
+
+.schedule-hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: -7px 0 16px;
+}
+
+.schedule-card {
+  grid-column: 1 / -1;
+}
+
+.schedule-item {
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid rgba(201,164,91,.2);
+  border-radius: 10px;
+  background: rgba(8,8,8,.45);
+}
+
+.schedule-item.is-current {
+  border-color: rgba(240,217,155,.75);
+  box-shadow: 0 0 0 1px rgba(201,164,91,.12), 0 0 20px rgba(201,164,91,.08);
+}
+
+.schedule-item.schedule-break {
+  background: linear-gradient(120deg, rgba(102,75,35,.18), rgba(8,8,8,.55));
+}
+
+.schedule-item-header,
+.schedule-actions,
+.schedule-fields,
+.schedule-add-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.schedule-item-header {
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: #e8d2a0;
+}
+
+.schedule-current-label {
+  color: #e7c77f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.schedule-fields {
+  align-items: flex-end;
+}
+
+.schedule-field {
+  display: flex !important;
+  flex: 1 1 120px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 !important;
+  color: var(--muted);
+  font-size: 11px !important;
+}
+
+.schedule-field input {
+  margin: 0 !important;
+  padding: 10px !important;
+}
+
+.break-type-label {
+  flex: 1 1 140px;
+  padding: 12px;
+  color: #e6c982;
+  font-weight: 700;
+}
+
+.schedule-actions {
+  margin-top: 12px;
+}
+
+.schedule-actions button,
+.schedule-add-buttons button {
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.schedule-add-buttons {
+  margin-top: 16px;
+}
+
+.danger-button {
+  border-color: rgba(190,80,70,.5) !important;
+  color: #e5a39b !important;
+  background: rgba(100,30,25,.22) !important;
+}
+
+.danger-button:hover {
+  background: rgba(130,40,30,.35) !important;
+}
+
+/* =====================================
+   ТАЙМЕР ДО ПЕРЕРЫВА И МОДАЛЬНОЕ ОКНО
+===================================== */
+
+.break-countdown-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: min(100%, 340px);
+  margin-top: 17px;
+  padding: 12px 25px;
+  border: 1px solid rgba(201,164,91,.38);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(45,36,23,.65), rgba(13,12,10,.9));
+  box-shadow: inset 0 1px 0 rgba(255,230,180,.04), 0 8px 24px rgba(0,0,0,.2);
+}
+
+.break-countdown-label {
+  color: #b6a078;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.break-countdown-frame strong {
+  color: #f0d99b;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(30px, 3vw, 42px);
+  font-variant-numeric: tabular-nums;
+}
+
+.break-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0,0,0,.84);
+  backdrop-filter: blur(9px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .35s ease, visibility .35s ease;
+}
+
+.break-overlay.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.break-modal {
+  width: min(760px, 92vw);
+  padding: clamp(30px, 5vw, 58px);
+  text-align: center;
+  border: 1px solid rgba(224,190,117,.7);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201,164,91,.2), transparent 65%),
+    linear-gradient(145deg, #211b12, #090908 75%);
+  box-shadow: 0 0 0 1px rgba(201,164,91,.12), 0 25px 90px rgba(0,0,0,.75), 0 0 55px rgba(201,164,91,.12);
+}
+
+.break-modal-eyebrow,
+.break-modal-caption,
+.break-modal-next-label {
+  color: #c9a45b;
+  font-size: clamp(11px, 1.2vw, 15px);
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+.break-modal h2 {
+  margin: 17px 0 25px;
+  color: #f4e3bc;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(26px, 4vw, 48px);
+  font-weight: 700;
+}
+
+.break-modal-timer {
+  margin: 8px 0 28px;
+  color: #f5dfac;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(90px, 16vw, 170px);
+  font-weight: 700;
+  line-height: .95;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 5px 25px rgba(201,164,91,.2);
+}
+
+.break-modal-next {
+  margin-top: 10px;
+  color: #e8d2a0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(38px, 6vw, 64px);
+}
+
+/* Уточнение компоновки на узких экранах */
+@media (max-width: 650px) {
+  .schedule-card { grid-column: auto; }
+  .schedule-field { flex-basis: calc(50% - 8px); }
+  .schedule-actions button { flex: 1 1 auto; }
+  .schedule-add-buttons { flex-direction: column; align-items: stretch; }
+  .schedule-add-buttons button { width: 100%; }
+  .break-countdown-frame { min-width: 100%; }
+}
+/* =====================================
+   РАСПИСАНИЕ И РАСШИРЕННАЯ ПАНЕЛЬ УПРАВЛЕНИЯ
+===================================== */
+
+.schedule-hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: -7px 0 16px;
+}
+
+.schedule-card {
+  grid-column: 1 / -1;
+}
+
+.schedule-item {
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid rgba(201,164,91,.2);
+  border-radius: 10px;
+  background: rgba(8,8,8,.45);
+}
+
+.schedule-item.is-current {
+  border-color: rgba(240,217,155,.75);
+  box-shadow: 0 0 0 1px rgba(201,164,91,.12), 0 0 20px rgba(201,164,91,.08);
+}
+
+.schedule-item.schedule-break {
+  background: linear-gradient(120deg, rgba(102,75,35,.18), rgba(8,8,8,.55));
+}
+
+.schedule-item-header,
+.schedule-actions,
+.schedule-fields,
+.schedule-add-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.schedule-item-header {
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: #e8d2a0;
+}
+
+.schedule-current-label {
+  color: #e7c77f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.schedule-fields {
+  align-items: flex-end;
+}
+
+.schedule-field {
+  display: flex !important;
+  flex: 1 1 120px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 !important;
+  color: var(--muted);
+  font-size: 11px !important;
+}
+
+.schedule-field input {
+  margin: 0 !important;
+  padding: 10px !important;
+}
+
+.break-type-label {
+  flex: 1 1 140px;
+  padding: 12px;
+  color: #e6c982;
+  font-weight: 700;
+}
+
+.schedule-actions {
+  margin-top: 12px;
+}
+
+.schedule-actions button,
+.schedule-add-buttons button {
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.schedule-add-buttons {
+  margin-top: 16px;
+}
+
+.danger-button {
+  border-color: rgba(190,80,70,.5) !important;
+  color: #e5a39b !important;
+  background: rgba(100,30,25,.22) !important;
+}
+
+.danger-button:hover {
+  background: rgba(130,40,30,.35) !important;
+}
+
+/* =====================================
+   ТАЙМЕР ДО ПЕРЕРЫВА И МОДАЛЬНОЕ ОКНО
+===================================== */
+
+.break-countdown-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: min(100%, 340px);
+  margin-top: 17px;
+  padding: 12px 25px;
+  border: 1px solid rgba(201,164,91,.38);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(45,36,23,.65), rgba(13,12,10,.9));
+  box-shadow: inset 0 1px 0 rgba(255,230,180,.04), 0 8px 24px rgba(0,0,0,.2);
+}
+
+.break-countdown-label {
+  color: #b6a078;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.break-countdown-frame strong {
+  color: #f0d99b;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(30px, 3vw, 42px);
+  font-variant-numeric: tabular-nums;
+}
+
+.break-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0,0,0,.84);
+  backdrop-filter: blur(9px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .35s ease, visibility .35s ease;
+}
+
+.break-overlay.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.break-modal {
+  width: min(760px, 92vw);
+  padding: clamp(30px, 5vw, 58px);
+  text-align: center;
+  border: 1px solid rgba(224,190,117,.7);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201,164,91,.2), transparent 65%),
+    linear-gradient(145deg, #211b12, #090908 75%);
+  box-shadow: 0 0 0 1px rgba(201,164,91,.12), 0 25px 90px rgba(0,0,0,.75), 0 0 55px rgba(201,164,91,.12);
+}
+
+.break-modal-eyebrow,
+.break-modal-caption,
+.break-modal-next-label {
+  color: #c9a45b;
+  font-size: clamp(11px, 1.2vw, 15px);
+  font-weight: 800;
+  letter-spacing: 4px;
+}
+
+.break-modal h2 {
+  margin: 17px 0 25px;
+  color: #f4e3bc;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(26px, 4vw, 48px);
+  font-weight: 700;
+}
+
+.break-modal-timer {
+  margin: 8px 0 28px;
+  color: #f5dfac;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(90px, 16vw, 170px);
+  font-weight: 700;
+  line-height: .95;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 5px 25px rgba(201,164,91,.2);
+}
+
+.break-modal-next {
+  margin-top: 10px;
+  color: #e8d2a0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(38px, 6vw, 64px);
+}
+
+/* Уточнение компоновки на узких экранах */
+@media (max-width: 650px) {
+  .schedule-card { grid-column: auto; }
+  .schedule-field { flex-basis: calc(50% - 8px); }
+  .schedule-actions button { flex: 1 1 auto; }
+  .schedule-add-buttons { flex-direction: column; align-items: stretch; }
+  .schedule-add-buttons button { width: 100%; }
+  .break-countdown-frame { min-width: 100%; }
+}
+
+
+/* Обновлённая палитра кнопок панели организатора: графит + золото */
+.remote-page button,
+.remote-page .remote-buttons button,
+.remote-page .schedule-actions button,
+.remote-page .schedule-add-buttons button {
+  color: #ead7ad;
+  background: linear-gradient(180deg, #302719 0%, #17130e 100%);
+  border: 1px solid rgba(201,164,91,.58);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255,235,190,.08), 0 3px 10px rgba(0,0,0,.25);
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.remote-page button:hover,
+.remote-page .remote-buttons button:hover,
+.remote-page .schedule-actions button:hover,
+.remote-page .schedule-add-buttons button:hover {
+  color: #fff0c9;
+  background: linear-gradient(180deg, #49391f 0%, #211a10 100%);
+  border-color: #e0bd76;
+}
+
+.remote-page button:active {
+  transform: translateY(1px);
+}
+
+.remote-page button.primary {
+  color: #171109;
+  background: linear-gradient(180deg, #e5c987 0%, #b88d43 100%);
+  border-color: #f0d99b;
+  font-weight: 800;
+}
+
+.remote-page button.primary:hover {
+  color: #100d08;
+  background: linear-gradient(180deg, #f1dca5 0%, #c99f53 100%);
+}
+
+.remote-page button.technical-break-button {
+  color: #f0d8a6;
+  background: linear-gradient(180deg, #47301f 0%, #21150f 100%);
+  border-color: rgba(215,157,92,.8);
 }
