@@ -562,7 +562,7 @@ function renderAchievements() {
 
     item.style.display = 'flex';
     item.style.alignItems = 'center';
-    item.style.gap = '12px';
+    item.style.gap = 'var(--achievement-item-gap, 8px)';
     item.style.transition = 'opacity 0.25s ease, filter 0.25s ease';
 
     if (completed) {
@@ -576,12 +576,12 @@ function renderAchievements() {
     icon.style.display = 'inline-flex';
     icon.style.alignItems = 'center';
     icon.style.justifyContent = 'center';
-    icon.style.flex = '0 0 22px';
-icon.style.width = '22px';
-icon.style.height = '22px';
-icon.style.color = '#d7b36d';
-icon.style.fontFamily = 'Georgia, serif';
-icon.style.fontSize = '18px';
+    icon.style.flex = '0 0 var(--achievement-icon-size, 22px)';
+    icon.style.width = 'var(--achievement-icon-size, 22px)';
+    icon.style.height = 'var(--achievement-icon-size, 22px)';
+    icon.style.color = '#d7b36d';
+    icon.style.fontFamily = 'Georgia, serif';
+    icon.style.fontSize = 'var(--achievement-icon-size, 22px)';
     icon.style.lineHeight = '1';
 
     const name = document.createElement('span');
@@ -592,8 +592,78 @@ icon.style.fontSize = '18px';
     item.append(icon, name);
     elements.achievementsList.appendChild(item);
   });
-}
 
+  requestAnimationFrame(fitAchievements);
+}
+// Автоматическая подгонка всех достижений под высоту панели.
+function fitAchievements() {
+  const list = elements.achievementsList;
+
+  if (!list || !list.children.length) return;
+
+  const minScale = 0.55;
+  const maxScale = 1.25;
+
+  function applyScale(scale) {
+    list.style.setProperty(
+      '--achievement-font-size',
+      `${12 * scale}px`
+    );
+
+    list.style.setProperty(
+      '--achievement-padding',
+      `${8 * scale}px`
+    );
+
+    list.style.setProperty(
+      '--achievement-icon-size',
+      `${22 * scale}px`
+    );
+
+    list.style.setProperty(
+      '--achievement-item-gap',
+      `${8 * scale}px`
+    );
+
+    list.style.setProperty(
+      '--achievement-list-gap',
+      `${8 * scale}px`
+    );
+  }
+
+  function fits() {
+    return list.scrollHeight <= list.clientHeight + 1;
+  }
+
+  // Сначала проверяем максимально комфортный размер.
+  applyScale(maxScale);
+
+  if (fits()) return;
+
+  // Ищем наибольший размер, при котором помещается весь текст.
+  let low = minScale;
+  let high = maxScale;
+
+  applyScale(minScale);
+
+  if (!fits()) {
+    return;
+  }
+
+  for (let i = 0; i < 14; i++) {
+    const middle = (low + high) / 2;
+
+    applyScale(middle);
+
+    if (fits()) {
+      low = middle;
+    } else {
+      high = middle;
+    }
+  }
+
+  applyScale(low);
+}
 function renderBreakCountdown(current, currentIndex) {
   const levels = tournamentState.levels || [];
 
@@ -731,5 +801,24 @@ $('fullscreenBtn').addEventListener('click', () => {
 // --------------------------------------------------
 // ПЕРВИЧНЫЙ ЗАПУСК
 // --------------------------------------------------
+// Пересчёт размеров при изменении доступной области.
+const achievementsPanel = document.querySelector('.achievements-panel');
 
+if (achievementsPanel && typeof ResizeObserver !== 'undefined') {
+  const achievementsResizeObserver = new ResizeObserver(() => {
+    requestAnimationFrame(fitAchievements);
+  });
+
+  achievementsResizeObserver.observe(achievementsPanel);
+}
+
+window.addEventListener('resize', () => {
+  requestAnimationFrame(fitAchievements);
+});
+
+if (document.fonts?.ready) {
+  document.fonts.ready.then(() => {
+    requestAnimationFrame(fitAchievements);
+  });
+}
 renderDisplay();
