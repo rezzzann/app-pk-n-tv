@@ -576,12 +576,12 @@ function renderAchievements() {
     icon.style.display = 'inline-flex';
     icon.style.alignItems = 'center';
     icon.style.justifyContent = 'center';
-    icon.style.flex = '0 0 30px';
-    icon.style.width = '30px';
-    icon.style.height = '30px';
-    icon.style.color = '#d7b36d';
-    icon.style.fontFamily = 'Georgia, serif';
-    icon.style.fontSize = '25px';
+    icon.style.flex = '0 0 22px';
+icon.style.width = '22px';
+icon.style.height = '22px';
+icon.style.color = '#d7b36d';
+icon.style.fontFamily = 'Georgia, serif';
+icon.style.fontSize = '18px';
     icon.style.lineHeight = '1';
 
     const name = document.createElement('span');
