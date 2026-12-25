@@ -1457,3 +1457,83 @@ body {
         font-size: clamp(27px, 2.7vw, 36px);
     }
 }
+/* =====================================
+   ФИНАЛЬНАЯ АДАПТАЦИЯ TV DISPLAY
+===================================== */
+
+/* Все достижения помещаются без прокрутки */
+.achievements-panel {
+    padding: 14px 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.achievements-panel .section-heading {
+    flex: 0 0 auto;
+    margin-bottom: 10px;
+}
+
+.achievements-list {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(3px, 0.6vh, 7px);
+    overflow: hidden;
+}
+
+.achievements-list .player {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: clamp(3px, 0.6vh, 7px) 8px;
+    font-size: clamp(10px, 0.9vw, 12px);
+    line-height: 1.15;
+    overflow: hidden;
+}
+
+.achievement-list-icon {
+    flex: 0 0 22px !important;
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 18px !important;
+}
+
+.achievement-list-name {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* Текущие блайнды — визуально в 2 раза крупнее */
+.blind-item strong {
+    font-size: clamp(96px, 12.8vw, 176px);
+    line-height: 0.9;
+}
+
+.blind-divider {
+    height: 110px;
+}
+
+/* Следующий уровень — визуально в 2 раза меньше */
+.next-level strong {
+    font-size: clamp(21px, 2vw, 28px);
+}
+
+/* Низкие телевизионные экраны */
+@media (max-height: 850px) and (min-width: 651px) {
+    .blind-item strong {
+        font-size: clamp(96px, 10vw, 136px);
+    }
+
+    .blind-divider {
+        height: 90px;
+    }
+
+    .next-level strong {
+        font-size: clamp(21px, 2vw, 28px);
+    }
+}
