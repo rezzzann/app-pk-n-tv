@@ -688,7 +688,57 @@ function renderBreakCountdown(current, currentIndex) {
     ? formatTime(seconds)
     : '—';
 }
+// Подгонка текущих блайндов под ширину каждой колонки.
+function fitCurrentBlinds() {
+  const values = [
+    elements.smallBlind,
+    elements.bigBlind
+  ];
 
+  values.forEach(value => {
+    if (!value) return;
+
+    // Сбрасываем предыдущий размер, чтобы можно было увеличить цифры,
+    // если новое значение короче.
+    value.style.fontSize = '';
+
+    const availableWidth = value.clientWidth;
+
+    if (!availableWidth) return;
+
+    const baseSize =
+      parseFloat(getComputedStyle(value).fontSize) || 100;
+
+    const minSize = 18;
+
+    function fits(size) {
+      value.style.fontSize = `${size}px`;
+      return value.scrollWidth <= availableWidth + 1;
+    }
+
+    if (fits(baseSize)) return;
+
+    let low = minSize;
+    let high = baseSize;
+
+    if (!fits(minSize)) {
+      value.style.fontSize = `${minSize}px`;
+      return;
+    }
+
+    for (let i = 0; i < 16; i++) {
+      const middle = (low + high) / 2;
+
+      if (fits(middle)) {
+        low = middle;
+      } else {
+        high = middle;
+      }
+    }
+
+    value.style.fontSize = `${low}px`;
+  });
+}
 function renderBreakOverlay(current, currentIndex) {
   const active = isBreak(current);
 
@@ -767,10 +817,11 @@ function renderDisplay() {
 
   renderBreakCountdown(current, currentIndex);
   renderBreakOverlay(current, currentIndex);
-  renderPlayers();
+   renderPlayers();
   renderAchievements();
-}
 
+  requestAnimationFrame(fitCurrentBlinds);
+}
 // --------------------------------------------------
 // ПОДКЛЮЧЕНИЕ И ОБНОВЛЕНИЕ СОСТОЯНИЯ
 // --------------------------------------------------
@@ -802,6 +853,25 @@ $('fullscreenBtn').addEventListener('click', () => {
 // ПЕРВИЧНЫЙ ЗАПУСК
 // --------------------------------------------------
 // Пересчёт размеров при изменении доступной области.
+const blindsContainer = document.querySelector('.blinds');
+
+if (blindsContainer && typeof ResizeObserver !== 'undefined') {
+  const blindsResizeObserver = new ResizeObserver(() => {
+    requestAnimationFrame(fitCurrentBlinds);
+  });
+
+  blindsResizeObserver.observe(blindsContainer);
+}
+
+window.addEventListener('resize', () => {
+  requestAnimationFrame(fitCurrentBlinds);
+});
+
+if (document.fonts?.ready) {
+  document.fonts.ready.then(() => {
+    requestAnimationFrame(fitCurrentBlinds);
+  });
+}
 const achievementsPanel = document.querySelector('.achievements-panel');
 
 if (achievementsPanel && typeof ResizeObserver !== 'undefined') {
